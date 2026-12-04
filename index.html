@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f5ef">
+<meta name="description" content="收好每件衣物，记下每次穿着。">
+<title>我的衣橱</title>
+<link rel="stylesheet" href="wardrobe.css">
+<script defer src="wardrobe.js"></script>
+</head>
+<body>
+<header><div class="wrap top"><a href="./"><span aria-hidden="true">衣</span> 我的衣橱</a><small>本机保存</small></div></header>
+<main class="wrap">
+  <section class="hero" aria-labelledby="page-title">
+    <div>
+      <h1 id="page-title">今天穿什么？</h1>
+      <p>拍下自己的衣服，找回那些很久没穿的单品。</p>
+      <button class="primary" data-add aria-label="添加衣物">＋ 添加衣物</button>
+    </div>
+    <dl class="stats">
+      <div><dt>衣物总数</dt><dd id="total">—</dd></div>
+      <div><dt>还没记录穿着</dt><dd id="unworn">—</dd></div>
+      <div><dt>今天穿过</dt><dd id="today">—</dd></div>
+    </dl>
+  </section>
+  <p id="storage-error" class="error" role="alert" hidden></p>
+  <section class="section" id="rediscover" aria-labelledby="rediscover-title" hidden>
+    <div class="section-heading">
+      <div><h2 id="rediscover-title">很久没穿</h2><p class="muted">还没记录穿着，或距上次穿着已满 30 天。</p></div>
+      <button id="view-overdue">查看全部</button>
+    </div>
+    <div class="grid" id="overdue-grid"></div>
+  </section>
+  <section class="section" aria-labelledby="closet-title">
+    <div class="section-heading">
+      <h2 id="closet-title" tabindex="-1">全部衣物</h2>
+      <input id="search" type="search" aria-label="按衣物名称搜索" placeholder="搜索衣物名称">
+    </div>
+    <div class="filters" role="group" aria-label="筛选衣物">
+      <button data-filter="all" aria-pressed="true">全部</button>
+      <button data-filter="top" aria-pressed="false">上衣</button>
+      <button data-filter="bottom" aria-pressed="false">裤装</button>
+      <button data-filter="outerwear" aria-pressed="false">外套</button>
+      <button data-filter="other" aria-pressed="false">其他</button>
+      <button data-filter="overdue" aria-pressed="false">很久没穿</button>
+    </div>
+    <div class="grid" id="closet-grid"></div>
+    <div class="empty" id="empty" hidden>
+      <span aria-hidden="true">衣</span><h3 id="empty-title"></h3><p id="empty-help" class="muted"></p>
+      <button data-add id="empty-add">添加第一件衣物</button>
+    </div>
+  </section>
+  <footer>衣物照片和记录保存在当前浏览器。清除网站数据会清空衣橱。</footer>
+</main>
+<dialog id="add-dialog" aria-labelledby="add-title">
+  <form id="add-form">
+    <div class="dialog-heading"><h2 id="add-title">添加衣物</h2><button type="button" class="close" data-close aria-label="关闭">×</button></div>
+    <p class="muted">每张照片对应一件衣物，可以一次添加多件。</p>
+    <div class="pickers">
+      <button type="button" id="choose">选择照片</button><button type="button" id="camera">拍照</button>
+      <input type="file" id="file-input" accept="image/*" multiple hidden>
+      <input type="file" id="camera-input" accept="image/*" capture="environment" hidden>
+    </div>
+    <div id="pending"></div>
+    <p id="add-status" class="muted" role="status" hidden></p>
+    <div class="actions"><button type="button" data-close>取消</button><button class="primary" id="save-new" disabled>保存到衣橱</button></div>
+  </form>
+</dialog>
+<dialog id="edit-dialog" aria-labelledby="edit-title">
+  <form id="edit-form">
+    <div class="dialog-heading"><h2 id="edit-title">编辑衣物</h2><button type="button" class="close" data-close aria-label="关闭">×</button></div>
+    <label class="field">名称<input id="edit-name" maxlength="60" required></label>
+    <label class="field">类别<select id="edit-category"></select></label>
+    <p id="edit-error" class="error" role="alert" hidden></p>
+    <div class="actions"><button class="danger push-left" type="button" id="request-delete">删除衣物</button><button class="primary">保存修改</button></div>
+  </form>
+</dialog>
+<dialog id="delete-dialog" aria-labelledby="delete-title">
+  <form id="delete-form">
+    <div class="dialog-heading"><h2 id="delete-title">删除这件衣物？</h2><button type="button" class="close" data-close aria-label="关闭">×</button></div>
+    <p id="delete-description" class="muted"></p><p id="delete-error" class="error" role="alert" hidden></p>
+    <div class="actions"><button type="button" data-close>取消</button><button class="danger solid">确认删除</button></div>
+  </form>
+</dialog>
+<template id="garment">
+  <article class="card">
+    <div class="portrait"><img alt="" loading="lazy" decoding="async"></div>
+    <div class="card-content">
+      <p class="category"></p><h3></h3><p class="last-worn muted"></p>
+      <div class="card-actions"><button class="wear">今天穿了</button><button class="edit">编辑</button></div>
+    </div>
+  </article>
+</template>
+<template id="pending-item">
+  <div class="pending-item">
+    <img alt="" width="80" height="96">
+    <div class="pending-fields"><label class="field">名称<input required maxlength="60"></label><label class="field">类别<select></select></label></div>
+    <button type="button" class="close">×</button>
+  </div>
+</template>
+<p id="notice" role="status" hidden></p>
+</body>
+</html>
